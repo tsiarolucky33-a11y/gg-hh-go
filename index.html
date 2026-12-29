@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ouvre ton cadeau</title>
+<style>
+:root{color-scheme:light;--bg:#fff4cf;--ink:#24143d;--btn:#5b2be0;--on:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1d1433;--ink:#fff4cf;--btn:#8b63ff}}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
+section{display:none;min-height:100%;flex-direction:column;justify-content:center;align-items:center;gap:24px;padding:24px;box-sizing:border-box;text-align:center}
+section.on{display:flex}
+h1{font-size:2rem;margin:0}
+button{font:700 1.2rem system-ui,sans-serif;border:0;border-radius:99px;padding:18px 34px;background:var(--btn);color:var(--on);cursor:pointer}
+#start button{animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:scale(1.07) rotate(-2deg)}}
+.full{position:fixed;inset:0;background:#000;overflow:hidden}
+#hack{justify-content:flex-end;align-items:stretch;text-align:left;color:#3dff7a;font:14px/1.5 ui-monospace,monospace}
+#log{white-space:pre-wrap;overflow:hidden}
+progress{width:100%;height:14px;accent-color:#3dff7a}
+#alert{color:#ff2b2b;font-family:ui-monospace,monospace}
+#alert h1{font-size:2.6rem;animation:blink .8s steps(2,start) infinite,shake .25s linear 6}
+#alert.on{animation:pulse 1.2s infinite}
+@keyframes blink{to{opacity:.35}}
+@keyframes pulse{50%{background:#2a0000}}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<section id="start" class="on">
+  <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C9 8 7 7 7 5s3-3 5 3c2-6 5-5 5-3s-2 3-5 3"/></svg>
+  <h1>Tu as reçu un cadeau</h1>
+  <button id="go">Ouvrir le cadeau</button>
+</section>
+<section id="hack" class="full">
+  <div id="log"></div>
+  <progress id="bar" max="100" value="0"></progress>
+</section>
+<section id="alert" class="full">
+  <svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20zM12 10v5M12 18h.01"/></svg>
+  <h1>VOTRE COMPTE EST PIRATÉ</h1>
+</section>
+<script>
+const $=id=>document.getElementById(id);
+const show=id=>document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+const lines=['> Connexion au serveur...','> Contournement du pare-feu...','> Recherche du mot de passe...','> ********  trouvé','> Accès aux photos...','> Copie des messages...','> Désactivation de la sécurité...','> Transfert terminé.'];
+$('go').onclick=()=>{
+  show('hack');$('log').textContent='';let n=0;
+  const t=setInterval(()=>{
+    const hex=Array.from({length:4},()=>Math.random().toString(16).slice(2,8)).join(' ');
+    $('log').textContent+=(n%3===2?lines[(n-2)/3]:hex)+'\n';
+    $('bar').value=++n/24*100;
+    if(n===24){clearInterval(t);setTimeout(alarm,500);}
+  },220);
+};
+function alarm(){
+  show('alert');navigator.vibrate&&navigator.vibrate([300,100,300]);
+}
+</script>
+</body>
+</html>
